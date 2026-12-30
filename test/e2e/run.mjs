@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -56,13 +57,13 @@ try {
 	const workflow = JSON.parse(readFileSync(join(root, 'examples/redact-llm-restore.json'), 'utf8'));
 	const model = workflow.nodes.find(({ name }) => name === 'OpenAI Chat Model');
 	model.credentials = { openAiApi: { id: credential.id, name: credential.name } };
-	const imported = { ...workflow, id: 'example', active: false };
+	const imported = { ...workflow, id: 'example', versionId: randomUUID(), active: false };
 	writeFileSync(join(folder, 'workflow.json'), JSON.stringify(imported));
 
 	// The server runs in this process, so the container must not block it.
 	const container = spawn(
 		'docker',
-		`run --rm --name ${name} --label fleet=1 --network host -e N8N_DIAGNOSTICS_ENABLED=false -v ${folder}:/files:ro --entrypoint sh docker.n8n.io/n8nio/n8n:${version} -c`
+		`run --rm --name ${name} --label fleet=1 --network host -e N8N_DIAGNOSTICS_ENABLED=false --tmpfs /home/node/.n8n:uid=1000,exec -v ${folder}:/files:ro --entrypoint sh docker.n8n.io/n8nio/n8n:${version} -c`
 			.split(' ')
 			.concat(SCRIPT),
 		{ stdio: ['ignore', 'pipe', 'inherit'] },

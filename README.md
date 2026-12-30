@@ -63,9 +63,11 @@ The [text redactor on onthisdevice.com](https://onthisdevice.com/redact-text) al
 
 [`examples/redact-llm-restore.json`](examples/redact-llm-restore.json) redacts a customer message, lets a model write a reply, and restores the values in it. Copy the content of the file, paste it into an empty n8n workflow and add your OpenAI credential, or connect another chat model.
 
+![The example workflow in the n8n editor](https://raw.githubusercontent.com/zhom/n8n-nodes-onthisdevice/main/examples/redact-llm-restore.png)
+
 ## Compatibility
 
-Tested with n8n VERSIONS.
+Tested with n8n 1.123.0 and 2.50.20.
 
 ## Star History
 

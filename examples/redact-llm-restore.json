@@ -85,7 +85,7 @@
 			"type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
 			"typeVersion": 1.2,
 			"position": [
-				660,
+				720,
 				220
 			],
 			"parameters": {
@@ -124,7 +124,7 @@
 			"parameters": {
 				"content": "## Hide personal data from an LLM and restore it in the reply\n\nFor teams that answer customer messages with an LLM and must not send it names, card numbers or addresses.\n\n### How it works\n\n1. **Redact** replaces personal data and secrets in the message by labels such as [EMAIL_1]. This is done inside n8n, with no request to another service.\n2. The model writes a reply. It gets only the text with labels.\n3. **Restore** puts the original values back into the reply.\n\nThe rules find emails, phone numbers, card numbers, IBANs, ID numbers, street addresses, API keys and more. They do not find names in running text, so **Extra Terms** has the name of the customer.\n\n### Setup\n\n1. Install the community node `n8n-nodes-onthisdevice` in **Settings > Community nodes**.\n2. Add your credential to **OpenAI Chat Model**.\n3. Run the workflow with the sample message.\n\n### Customization\n\n- Replace **Customer message** by the step that gets your messages, and send the output of **Restore** to your help desk or mailbox.\n- Connect another chat model.\n- Choose the kinds of data in **Additional Options** of **Redact**.\n\nCheck the replies before you send them: the rules can miss a value.",
 				"width": 480,
-				"height": 820
+				"height": 620
 			}
 		},
 		{

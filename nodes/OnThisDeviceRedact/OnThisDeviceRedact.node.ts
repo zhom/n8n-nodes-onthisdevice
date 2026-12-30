@@ -186,9 +186,8 @@ export class OnThisDeviceRedact implements INodeType {
 				if (typeof terms !== 'string') throw notText.call(this, 'Extra Terms', item);
 				const kinds = readKinds.call(this, options.kinds ?? DEFAULT_KINDS, item);
 				const found = { text, spans: find(text, kinds, terms.split('\n')) };
-				if (operation === 'find') json.findings = describe(found);
-				else toRedact.push({ ...found, json });
-				json.counts = countKinds(found.spans);
+				if (operation === 'redact') toRedact.push({ ...found, json });
+				else Object.assign(json, { findings: describe(found), counts: countKinds(found.spans) });
 			} catch (error) {
 				if (!this.continueOnFail()) {
 					throw new NodeOperationError(this.getNode(), error as Error, { itemIndex: item });
@@ -196,7 +195,10 @@ export class OnThisDeviceRedact implements INodeType {
 				json.error = (error as Error).message;
 			}
 		}
-		redact(toRedact).forEach((result, i) => Object.assign(toRedact[i].json, result));
+		redact(toRedact).forEach((result, i) => {
+			const { json, spans } = toRedact[i];
+			Object.assign(json, result, { counts: countKinds(spans) });
+		});
 
 		return [output];
 	}
