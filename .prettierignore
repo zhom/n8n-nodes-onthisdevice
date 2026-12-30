@@ -1,0 +1,4 @@
+dist/
+nodes/OnThisDeviceRedact/engine/
+package-lock.json
+*.md

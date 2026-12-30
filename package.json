@@ -1,0 +1,61 @@
+{
+	"name": "n8n-nodes-onthisdevice",
+	"version": "0.1.0",
+	"description": "n8n node that hides emails, phone numbers, card numbers, API keys and other personal data in a text before it goes to an LLM, and restores them in the answer. Runs inside n8n, no network requests.",
+	"license": "MIT",
+	"homepage": "https://onthisdevice.com",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"redact",
+		"pii",
+		"personal data",
+		"anonymize",
+		"data masking",
+		"secrets",
+		"privacy",
+		"llm"
+	],
+	"author": {
+		"name": "onthisdevice",
+		"email": "contact@onthisdevice.com",
+		"url": "https://onthisdevice.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/zhom/n8n-nodes-onthisdevice.git"
+	},
+	"bugs": "https://github.com/zhom/n8n-nodes-onthisdevice/issues",
+	"scripts": {
+		"build": "n8n-node build",
+		"dev": "n8n-node dev",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"lint": "n8n-node lint",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease",
+		"sync-engine": "node scripts/sync-engine.mjs",
+		"test": "node --test test/*.test.mjs"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [],
+		"nodes": [
+			"dist/nodes/OnThisDeviceRedact/OnThisDeviceRedact.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.7.4",
+		"@types/node": "^22.0.0",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"typescript": "5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

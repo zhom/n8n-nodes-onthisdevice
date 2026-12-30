@@ -1,0 +1,10 @@
+{
+	"node": "n8n-nodes-onthisdevice.onThisDeviceRedact",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Data & Storage", "Utility"],
+	"alias": ["PII", "Anonymize", "Mask", "Privacy", "Secrets", "GDPR", "Personal Data"],
+	"resources": {
+		"primaryDocumentation": [{ "url": "https://onthisdevice.com/integrations/n8n" }]
+	}
+}

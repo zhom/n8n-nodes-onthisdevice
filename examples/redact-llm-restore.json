@@ -1,0 +1,240 @@
+{
+	"name": "Hide personal data from an LLM and restore it in the reply",
+	"nodes": [
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000001",
+			"name": "Click to start",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [
+				0,
+				0
+			],
+			"parameters": {}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000002",
+			"name": "Customer message",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [
+				220,
+				0
+			],
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "5f0c7a10-3d1e-4c52-9a41-000000000011",
+							"name": "customer",
+							"value": "Anna Berg",
+							"type": "string"
+						},
+						{
+							"id": "5f0c7a10-3d1e-4c52-9a41-000000000012",
+							"name": "message",
+							"value": "Hello, my order NL-2048817 did not arrive. I paid with card 4242 4242 4242 4242.\nPlease call me on +1 415-555-0134 or write to anna.berg@example.com.\nMy new address is 12 Baker Street, London NW1 6XE.\nAnna Berg",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000003",
+			"name": "Redact",
+			"type": "n8n-nodes-onthisdevice.onThisDeviceRedact",
+			"typeVersion": 1,
+			"position": [
+				440,
+				0
+			],
+			"parameters": {
+				"operation": "redact",
+				"text": "={{ $json.message }}",
+				"options": {
+					"terms": "={{ $json.customer }}"
+				}
+			}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000004",
+			"name": "Write a reply",
+			"type": "@n8n/n8n-nodes-langchain.chainLlm",
+			"typeVersion": 1.7,
+			"position": [
+				660,
+				0
+			],
+			"parameters": {
+				"promptType": "define",
+				"text": "={{ $json.text }}",
+				"messages": {
+					"messageValues": [
+						{
+							"message": "You write replies for the support team of a shop, in 80 words or less. The message of the customer has labels such as [EMAIL_1] in place of personal data. When you need such a value, copy its label exactly, with the brackets. Do not make up new labels."
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000005",
+			"name": "OpenAI Chat Model",
+			"type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+			"typeVersion": 1.2,
+			"position": [
+				660,
+				220
+			],
+			"parameters": {
+				"model": {
+					"__rl": true,
+					"mode": "list",
+					"value": "gpt-5-mini"
+				},
+				"options": {}
+			}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000006",
+			"name": "Restore",
+			"type": "n8n-nodes-onthisdevice.onThisDeviceRedact",
+			"typeVersion": 1,
+			"position": [
+				1000,
+				0
+			],
+			"parameters": {
+				"operation": "restore",
+				"text": "={{ $json.text }}",
+				"map": "={{ $('Redact').item.json.map }}"
+			}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000007",
+			"name": "Overview",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				-560,
+				-240
+			],
+			"parameters": {
+				"content": "## Hide personal data from an LLM and restore it in the reply\n\nFor teams that answer customer messages with an LLM and must not send it names, card numbers or addresses.\n\n### How it works\n\n1. **Redact** replaces personal data and secrets in the message by labels such as [EMAIL_1]. This is done inside n8n, with no request to another service.\n2. The model writes a reply. It gets only the text with labels.\n3. **Restore** puts the original values back into the reply.\n\nThe rules find emails, phone numbers, card numbers, IBANs, ID numbers, street addresses, API keys and more. They do not find names in running text, so **Extra Terms** has the name of the customer.\n\n### Setup\n\n1. Install the community node `n8n-nodes-onthisdevice` in **Settings > Community nodes**.\n2. Add your credential to **OpenAI Chat Model**.\n3. Run the workflow with the sample message.\n\n### Customization\n\n- Replace **Customer message** by the step that gets your messages, and send the output of **Restore** to your help desk or mailbox.\n- Connect another chat model.\n- Choose the kinds of data in **Additional Options** of **Redact**.\n\nCheck the replies before you send them: the rules can miss a value.",
+				"width": 480,
+				"height": 820
+			}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000008",
+			"name": "Section: redact",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				-40,
+				-140
+			],
+			"parameters": {
+				"content": "## Get a message and redact it\nPersonal data becomes labels. The **map** of the labels stays in n8n.",
+				"width": 640,
+				"height": 340,
+				"color": 7
+			}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000009",
+			"name": "Section: model",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				620,
+				-140
+			],
+			"parameters": {
+				"content": "## Write a reply\nThe model gets the text with labels only.",
+				"width": 320,
+				"height": 520,
+				"color": 7
+			}
+		},
+		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000010",
+			"name": "Section: restore",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [
+				960,
+				-140
+			],
+			"parameters": {
+				"content": "## Restore the values\nThe map comes from **Redact**, and not through the model.",
+				"width": 260,
+				"height": 340,
+				"color": 7
+			}
+		}
+	],
+	"connections": {
+		"Click to start": {
+			"main": [
+				[
+					{
+						"node": "Customer message",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Customer message": {
+			"main": [
+				[
+					{
+						"node": "Redact",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Redact": {
+			"main": [
+				[
+					{
+						"node": "Write a reply",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Write a reply": {
+			"main": [
+				[
+					{
+						"node": "Restore",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"OpenAI Chat Model": {
+			"ai_languageModel": [
+				[
+					{
+						"node": "Write a reply",
+						"type": "ai_languageModel",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {}
+}
