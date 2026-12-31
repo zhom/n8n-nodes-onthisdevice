@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-onthisdevice",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n node that hides emails, phone numbers, card numbers, API keys and other personal data in a text before it goes to an LLM, and restores them in the answer. Runs inside n8n, no network requests.",
 	"license": "MIT",
 	"homepage": "https://onthisdevice.com",
