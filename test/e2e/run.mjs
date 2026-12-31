@@ -41,7 +41,7 @@ mkdir -p ~/.n8n/nodes && cd ~/.n8n/nodes
 npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund /files/package.tgz
 # n8n 3 makes its encryption key only when the server starts.
 n8n start > /tmp/server.log 2>&1 & server=$!
-for i in $(seq 60); do wget -qO- http://127.0.0.1:5678/healthz > /dev/null 2>&1 && break; sleep 1; done
+for i in $(seq 60); do wget -qO- http://127.0.0.1:5678/healthz/readiness > /dev/null 2>&1 && break; sleep 1; done
 kill $server; wait $server || true
 n8n import:credentials --input=/files/credentials.json
 n8n import:workflow --input=/files/workflow.json

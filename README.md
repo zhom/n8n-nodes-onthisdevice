@@ -11,7 +11,7 @@ What the LLM gets: Please call me on [PHONE_1] or write to [EMAIL_1].
 
 ## Install
 
-In n8n, open **Settings > Community nodes > Install** and enter `n8n-nodes-onthisdevice`. The [n8n guide](https://docs.n8n.io/integrations/community-nodes/installation/) has other ways, and [the page on onthisdevice.com](https://onthisdevice.com/integrations/n8n) has the steps for a first workflow.
+In n8n, open **Settings > Community nodes > Install** and enter `n8n-nodes-onthisdevice`. n8n 3 installs it only with the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true`, until n8n has verified the package. The [n8n guide](https://docs.n8n.io/integrations/community-nodes/installation/) has other ways, and [the page on onthisdevice.com](https://onthisdevice.com/integrations/n8n) has the steps for a first workflow.
 
 ## Operations
 
@@ -67,7 +67,7 @@ The [text redactor on onthisdevice.com](https://onthisdevice.com/redact-text) al
 
 ## Compatibility
 
-Tested with n8n 1.123.0 and 2.50.20.
+Tested with n8n 1.123.0, 2.50.20 and 3.8.4.
 
 ## Star History
 
