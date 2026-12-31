@@ -63,7 +63,7 @@ try {
 	// The server runs in this process, so the container must not block it.
 	const container = spawn(
 		'docker',
-		`run --rm --name ${name} --label fleet=1 --network host -e N8N_DIAGNOSTICS_ENABLED=false --tmpfs /home/node/.n8n:uid=1000,exec -v ${folder}:/files:ro --entrypoint sh docker.n8n.io/n8nio/n8n:${version} -c`
+		`run --rm --name ${name} --label fleet=1 --network host -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_UNVERIFIED_PACKAGES_ENABLED=true --tmpfs /home/node/.n8n:uid=1000,exec -v ${folder}:/files:ro --entrypoint sh docker.n8n.io/n8nio/n8n:${version} -c`
 			.split(' ')
 			.concat(SCRIPT),
 		{ stdio: ['ignore', 'pipe', 'inherit'] },

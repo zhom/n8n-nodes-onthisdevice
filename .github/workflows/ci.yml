@@ -32,5 +32,8 @@ jobs:
         run: |
           npm run sync-engine -- "$(cat nodes/OnThisDeviceRedact/engine/COMMIT)"
           git diff --exit-code
-      - name: Run the example workflow in n8n
-        run: node test/e2e/run.mjs
+      - name: Run the example workflow in n8n 1, 2 and 3
+        run: |
+          node test/e2e/run.mjs 1.123.0
+          node test/e2e/run.mjs 2.50.20
+          node test/e2e/run.mjs 3.8.4
