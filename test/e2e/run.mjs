@@ -27,7 +27,8 @@ const requests = [];
 const server = createServer(async (request, response) => {
 	const body = JSON.parse(Buffer.concat(await request.toArray()).toString());
 	requests.push(body);
-	const content = 'Dear [HIDDEN_1], we wrote to [EMAIL_1] about order [ID_1]. [PHONE_9]';
+	const label = (kind) => body.messages.at(-1).content.match(new RegExp(`\\[${kind}_\\d+\\]`))?.[0];
+	const content = `Dear ${label('HIDDEN')}, we wrote to ${label('EMAIL')} about order ${label('ID')}. [PHONE_9]`;
 	response.setHeader('content-type', 'application/json');
 	response.end(
 		JSON.stringify({
@@ -115,16 +116,14 @@ try {
 
 	const redacted = outputOf('Redact');
 	console.log(redacted);
-	assert.deepEqual(
-		redacted.map(({ map }) => map['[HIDDEN_1]']),
-		['Anna Berg', 'Tom Reed'],
-	);
+	// A batch has one numbering, so two customers never get the same label.
+	assert.equal(redacted[0].map['[HIDDEN_1]'], 'Anna Berg');
+	assert.equal(redacted[1].map['[HIDDEN_2]'], 'Tom Reed');
 
 	assert.equal(requests.length, 2);
 	const sent = JSON.stringify(requests);
 	console.log(requests.map(({ messages }) => messages));
 	for (const value of PRIVATE) assert.ok(!sent.includes(value), `The model got ${value}`);
-	for (const { messages } of requests) assert.ok(messages.at(-1).content.includes('[EMAIL_1]'));
 
 	const restored = outputOf('Restore');
 	console.log(restored);
