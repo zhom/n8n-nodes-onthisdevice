@@ -42,12 +42,46 @@
 			}
 		},
 		{
+			"id": "5f0c7a10-3d1e-4c52-9a41-000000000014",
+			"name": "Skip empty messages",
+			"type": "n8n-nodes-base.filter",
+			"typeVersion": 2.2,
+			"position": [
+				440,
+				0
+			],
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "5f0c7a10-3d1e-4c52-9a41-000000000013",
+							"leftValue": "={{ ($json.message ?? '').trim() }}",
+							"rightValue": "",
+							"operator": {
+								"type": "string",
+								"operation": "notEmpty",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			}
+		},
+		{
 			"id": "5f0c7a10-3d1e-4c52-9a41-000000000003",
 			"name": "Redact",
 			"type": "n8n-nodes-onthisdevice.onThisDeviceRedact",
 			"typeVersion": 1,
 			"position": [
-				440,
+				660,
 				0
 			],
 			"parameters": {
@@ -64,7 +98,7 @@
 			"type": "@n8n/n8n-nodes-langchain.chainLlm",
 			"typeVersion": 1.7,
 			"position": [
-				660,
+				880,
 				0
 			],
 			"parameters": {
@@ -85,7 +119,7 @@
 			"type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
 			"typeVersion": 1.2,
 			"position": [
-				720,
+				940,
 				220
 			],
 			"parameters": {
@@ -103,7 +137,7 @@
 			"type": "n8n-nodes-onthisdevice.onThisDeviceRedact",
 			"typeVersion": 1,
 			"position": [
-				1000,
+				1220,
 				0
 			],
 			"parameters": {
@@ -118,13 +152,13 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				-560,
+				-680,
 				-240
 			],
 			"parameters": {
-				"content": "## Hide personal data from an LLM and restore it in the reply\n\nFor teams that answer customer messages with an LLM and must not send it names, card numbers or addresses.\n\n### How it works\n\n1. **Redact** replaces personal data and secrets in the message by labels such as [EMAIL_1]. This is done inside n8n, with no request to another service.\n2. The model writes a reply. It gets only the text with labels.\n3. **Restore** puts the original values back into the reply.\n\nThe rules find emails, phone numbers, card numbers, IBANs, ID numbers, street addresses, API keys and more. They do not find names in running text, so **Extra Terms** has the name of the customer.\n\n### Setup\n\n1. Install the community node `n8n-nodes-onthisdevice` in **Settings > Community nodes**.\n2. Add your credential to **OpenAI Chat Model**.\n3. Run the workflow with the sample message.\n\n### Customization\n\n- Replace **Customer message** by the step that gets your messages, and send the output of **Restore** to your help desk or mailbox.\n- Connect another chat model.\n- Choose the kinds of data in **Additional Options** of **Redact**.\n\nCheck the replies before you send them: the rules can miss a value.",
-				"width": 480,
-				"height": 620
+				"content": "## Hide personal data from an LLM and restore it in the reply\n\n### How it works\n\nThis workflow is for support teams that answer customer messages with an LLM and must not send it personal data. **Redact** replaces emails, phone numbers, card numbers, ID numbers, street addresses and API keys with labels such as [EMAIL_1]. It runs inside n8n and sends no request. The model writes a reply from the text with labels, and **Restore** puts the original values back. You get a reply that is ready to check.\n\nThe rules do not find names in running text, so **Extra Terms** has the name of the customer. They can miss a value: check the output of **Redact** with your own messages first. A label that the model changes stays a label. If the model fails, the run stops with its error.\n\n### Setup\n\n1. Use a self-hosted n8n. Install the community node `n8n-nodes-onthisdevice` in **Settings > Community nodes** ([instructions](https://docs.n8n.io/integrations/community-nodes/installation/)). n8n 3 first needs `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. Tested: version 0.1.1 in n8n 1.123.0, 2.50.20 and 3.8.4.\n2. Add your credential to **OpenAI Chat Model**.\n3. Run the workflow. The customer in the sample is made up.\n\n### Customization\n\n- Replace **Customer message** with the step that gets your messages. Keep the fields `customer` and `message`.\n- Send the output of **Restore** to your help desk or mailbox.\n- Connect another chat model.\n- Choose the kinds of data in **Additional Options** of **Redact**.\n\n![The workflow in the n8n editor](https://raw.githubusercontent.com/zhom/n8n-nodes-onthisdevice/main/examples/redact-llm-restore.png)",
+				"width": 600,
+				"height": 1180
 			}
 		},
 		{
@@ -138,7 +172,7 @@
 			],
 			"parameters": {
 				"content": "## Get a message and redact it\nPersonal data becomes labels. The **map** of the labels stays in n8n.",
-				"width": 640,
+				"width": 860,
 				"height": 340,
 				"color": 7
 			}
@@ -149,7 +183,7 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				620,
+				840,
 				-140
 			],
 			"parameters": {
@@ -165,7 +199,7 @@
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
 			"position": [
-				960,
+				1180,
 				-140
 			],
 			"parameters": {
@@ -189,6 +223,17 @@
 			]
 		},
 		"Customer message": {
+			"main": [
+				[
+					{
+						"node": "Skip empty messages",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Skip empty messages": {
 			"main": [
 				[
 					{

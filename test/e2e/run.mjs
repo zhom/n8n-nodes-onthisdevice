@@ -1,5 +1,6 @@
 // Installs the packed package in a clean n8n container, runs the example workflow against a local
-// stand-in for the OpenAI API, and checks what the model got and what the workflow gives back.
+// stand-in for the OpenAI API, and checks what the model got and what the workflow gives back for the
+// sample, a second customer and an empty message.
 // Needs Docker on Linux and a build. Usage: node test/e2e/run.mjs [n8n version]
 
 import assert from 'node:assert/strict';
@@ -17,6 +18,11 @@ chmodSync(folder, 0o755);
 const name = basename(folder);
 
 const PRIVATE = ['Anna', '2048817', '4242', '555-0134', 'anna.berg@example.com', 'Baker', 'NW1'];
+const SECOND = {
+	customer: 'Tom Reed',
+	message: 'Order NL-3059928 is broken. My mail is tom.reed@example.org. Tom Reed',
+};
+PRIVATE.push('Tom', 'Reed', '3059928', 'tom.reed@example.org');
 const requests = [];
 const server = createServer(async (request, response) => {
 	const body = JSON.parse(Buffer.concat(await request.toArray()).toString());
@@ -61,6 +67,32 @@ try {
 	const workflow = JSON.parse(readFileSync(join(root, 'examples/redact-llm-restore.json'), 'utf8'));
 	const model = workflow.nodes.find(({ name }) => name === 'OpenAI Chat Model');
 	model.credentials = { openAiApi: { id: credential.id, name: credential.name } };
+	const message = workflow.nodes.find(({ name }) => name === 'Customer message');
+	const sample = Object.fromEntries(
+		message.parameters.assignments.assignments.map(({ name, value }) => [name, value]),
+	);
+	const value = [sample, SECOND, { customer: 'Nobody', message: ' ' }];
+	const assignment = {
+		id: 'messages',
+		name: 'messages',
+		value: JSON.stringify(value),
+		type: 'array',
+	};
+	workflow.nodes.push({
+		...message,
+		id: 'messages',
+		name: 'Messages',
+		parameters: { assignments: { assignments: [assignment] }, options: {} },
+	});
+	Object.assign(message, {
+		type: 'n8n-nodes-base.splitOut',
+		typeVersion: 1,
+		parameters: { fieldToSplitOut: 'messages', options: {} },
+	});
+	workflow.connections.Messages = workflow.connections['Click to start'];
+	workflow.connections['Click to start'] = {
+		main: [[{ node: 'Messages', type: 'main', index: 0 }]],
+	};
 	const imported = { ...workflow, id: 'example', versionId: randomUUID(), active: false };
 	writeFileSync(join(folder, 'workflow.json'), JSON.stringify(imported));
 
@@ -79,23 +111,27 @@ try {
 	assert.ok(json, output);
 	const { runData, error } = JSON.parse(json).data.resultData;
 	assert.equal(error, undefined, JSON.stringify(error));
-	const outputOf = (node) => runData[node][0].data.main[0][0].json;
+	const outputOf = (node) => runData[node][0].data.main[0].map(({ json }) => json);
 
 	const redacted = outputOf('Redact');
 	console.log(redacted);
-	assert.equal(redacted.map['[HIDDEN_1]'], 'Anna Berg');
+	assert.deepEqual(
+		redacted.map(({ map }) => map['[HIDDEN_1]']),
+		['Anna Berg', 'Tom Reed'],
+	);
 
-	assert.equal(requests.length, 1);
-	const sent = JSON.stringify(requests[0]);
-	console.log(requests[0].messages);
+	assert.equal(requests.length, 2);
+	const sent = JSON.stringify(requests);
+	console.log(requests.map(({ messages }) => messages));
 	for (const value of PRIVATE) assert.ok(!sent.includes(value), `The model got ${value}`);
-	assert.ok(requests[0].messages.at(-1).content.includes('[EMAIL_1]'));
+	for (const { messages } of requests) assert.ok(messages.at(-1).content.includes('[EMAIL_1]'));
 
 	const restored = outputOf('Restore');
 	console.log(restored);
-	assert.deepEqual(restored, {
-		text: 'Dear Anna Berg, we wrote to anna.berg@example.com about order NL-2048817. [PHONE_9]',
-	});
+	assert.deepEqual(restored, [
+		{ text: 'Dear Anna Berg, we wrote to anna.berg@example.com about order NL-2048817. [PHONE_9]' },
+		{ text: 'Dear Tom Reed, we wrote to tom.reed@example.org about order NL-3059928. [PHONE_9]' },
+	]);
 	console.log(`ok: n8n ${version}`);
 } finally {
 	spawnSync('docker', ['rm', '-f', name]);
